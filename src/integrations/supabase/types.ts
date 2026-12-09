@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -25,10 +25,11 @@ export type Database = {
           invoice_id: string | null
           ip: string | null
           merchant_id: string | null
-          meta: Json
+          meta: NonNullable<Json>
           payment_id: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -39,7 +40,7 @@ export type Database = {
           invoice_id?: string | null
           ip?: string | null
           merchant_id?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           payment_id?: string | null
           user_agent?: string | null
         }
@@ -53,7 +54,7 @@ export type Database = {
           invoice_id?: string | null
           ip?: string | null
           merchant_id?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           payment_id?: string | null
           user_agent?: string | null
         }
@@ -65,19 +66,20 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string | null
-          details: Json
+          details: NonNullable<Json>
           id: string
           is_active: boolean
           kind: Database["public"]["Enums"]["collection_kind"]
           label: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           is_active?: boolean
           kind: Database["public"]["Enums"]["collection_kind"]
@@ -89,7 +91,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           is_active?: boolean
           kind?: Database["public"]["Enums"]["collection_kind"]
@@ -109,6 +111,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -160,6 +163,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_country?: string | null
           client_email?: string | null
@@ -216,6 +220,7 @@ export type Database = {
           page: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_seen?: string
           page?: string | null
@@ -237,7 +242,7 @@ export type Database = {
           id: string
           invoice_id: string | null
           merchant_id: string | null
-          meta: Json
+          meta: NonNullable<Json>
           method: string
           phone: string | null
           status: Database["public"]["Enums"]["payment_status"]
@@ -245,6 +250,7 @@ export type Database = {
           updated_at: string
           wallet_address: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           collection_account_id?: string | null
@@ -253,7 +259,7 @@ export type Database = {
           id?: string
           invoice_id?: string | null
           merchant_id?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           method: string
           phone?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
@@ -269,7 +275,7 @@ export type Database = {
           id?: string
           invoice_id?: string | null
           merchant_id?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           method?: string
           phone?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
@@ -313,6 +319,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           brand_color?: string | null
           company?: string | null
@@ -362,6 +369,7 @@ export type Database = {
           quotation_id: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -412,6 +420,7 @@ export type Database = {
           updated_at: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           client_country?: string | null
           client_email?: string | null
@@ -459,6 +468,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
