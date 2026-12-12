@@ -28,6 +28,7 @@ const STEPS = ["Business", "Branding", "Invoicing"] as const;
 /** Professional 3-step profile setup shown until the merchant completes it. */
 export function OnboardingWizard() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
@@ -56,6 +57,11 @@ export function OnboardingWizard() {
       if (!alive || !data) return;
       const p = data as unknown as Profile;
       setProfile(p);
+      const logoPath = p.logo_url ? getLogoObjectPath(p.logo_url) : null;
+      if (logoPath) {
+        const { data: signedLogo } = await supabase.storage.from("logos").createSignedUrl(logoPath, 3600);
+        if (alive && signedLogo?.signedUrl) setLogoPreviewUrl(signedLogo.signedUrl);
+      }
       setForm((f) => ({
         ...f,
         company: p.company ?? "",
@@ -87,8 +93,10 @@ export function OnboardingWizard() {
       return;
     }
     const { data } = supabase.storage.from("logos").getPublicUrl(path);
+    const { data: signedLogo } = await supabase.storage.from("logos").createSignedUrl(path, 3600);
     await supabase.from("profiles").update({ logo_url: data.publicUrl }).eq("id", auth.user.id);
     setProfile((p) => (p ? { ...p, logo_url: data.publicUrl } : p));
+    setLogoPreviewUrl(signedLogo?.signedUrl ?? null);
     toast.success("Logo uploaded");
   };
 
@@ -179,8 +187,8 @@ export function OnboardingWizard() {
             </Field>
             <Field label="Company logo" icon={ImageIcon}>
               <div className="flex items-center gap-3">
-                {profile.logo_url && (
-                  <img src={profile.logo_url} alt="Your company logo" className="h-10 w-10 rounded-md object-cover" />
+                {logoPreviewUrl && (
+                  <img src={logoPreviewUrl} alt="Your company logo" className="h-10 w-10 rounded-md object-cover" />
                 )}
                 <Input
                   type="file"
@@ -229,6 +237,18 @@ export function OnboardingWizard() {
       </div>
     </section>
   );
+}
+
+function getLogoObjectPath(logoUrl: string): string | null {
+  const marker = "/storage/v1/object/public/logos/";
+  const markerIndex = logoUrl.indexOf(marker);
+  if (markerIndex < 0) return null;
+  const encodedPath = logoUrl.slice(markerIndex + marker.length).split("?")[0];
+  try {
+    return decodeURIComponent(encodedPath);
+  } catch {
+    return null;
+  }
 }
 
 function Field({
