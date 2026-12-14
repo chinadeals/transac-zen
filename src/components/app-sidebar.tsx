@@ -6,6 +6,7 @@ import {
   Receipt,
   ArrowLeftRight,
   BarChart3,
+  CreditCard,
   Settings,
   Wallet,
   ShieldCheck,
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { supabase } from "@/integrations/supabase/client";
+import { canViewAdminArea } from "@/lib/access-control";
 
 const nav = [
   { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
@@ -36,6 +38,7 @@ const nav = [
   { title: "Invoices", url: "/dashboard/invoices", icon: Receipt },
   { title: "Transactions", url: "/dashboard/transactions", icon: ArrowLeftRight },
   { title: "Analytics", url: "/dashboard/analytics", icon: BarChart3 },
+  { title: "Cards", url: "/dashboard/cards", icon: CreditCard },
 ];
 
 const account = [
@@ -88,7 +91,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {role === "admin" && (
+        {canViewAdminArea(role) && (
           <SidebarGroup>
             <SidebarGroupLabel>Admin</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -103,30 +106,25 @@ export function AppSidebar() {
           </SidebarGroup>
         )}
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Account</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {account.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
-                    <Link to={item.url}><item.icon /><span>{item.title}</span></Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              {user && (
-                <SidebarMenuItem>
-                  <SidebarMenuButton onClick={signOut} tooltip="Sign out">
-                    <LogOut /><span>Sign out</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {canViewAdminArea(role) && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Account</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {account.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}>
+                      <Link to={item.url}><item.icon /><span>{item.title}</span></Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="gap-2 border-t border-sidebar-border">
         <div className="flex items-center gap-3 px-2 py-2 group-data-[collapsible=icon]:hidden">
           <div className="h-8 w-8 rounded-full bg-accent text-accent-foreground grid place-items-center text-xs font-semibold">
             {initials}
@@ -138,6 +136,15 @@ export function AppSidebar() {
             <span className="text-sidebar-foreground/60 capitalize">{role ?? "signed out"}</span>
           </div>
         </div>
+        {user && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={signOut} tooltip="Sign out">
+                <LogOut /><span>Sign out</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

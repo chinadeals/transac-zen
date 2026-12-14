@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture decisions
+- Store PayFlow Loyalty records in a dedicated Supabase table with owner-scoped RLS; gate admin-only screens on the database-backed user role so merchants cannot reach account, security, or platform activity views.

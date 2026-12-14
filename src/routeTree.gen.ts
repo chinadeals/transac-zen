@@ -23,6 +23,7 @@ import { Route as DashboardSecurityRouteImport } from './routes/dashboard.securi
 import { Route as DashboardQuotationsRouteImport } from './routes/dashboard.quotations'
 import { Route as DashboardInvoicesRouteImport } from './routes/dashboard.invoices'
 import { Route as DashboardClientsRouteImport } from './routes/dashboard.clients'
+import { Route as DashboardCardsRouteImport } from './routes/dashboard.cards'
 import { Route as DashboardAnalyticsRouteImport } from './routes/dashboard.analytics'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 
@@ -96,6 +97,11 @@ const DashboardClientsRoute = DashboardClientsRouteImport.update({
   path: '/clients',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardCardsRoute = DashboardCardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardAnalyticsRoute = DashboardAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
+  '/dashboard/cards': typeof DashboardCardsRoute
   '/dashboard/clients': typeof DashboardClientsRoute
   '/dashboard/invoices': typeof DashboardInvoicesRoute
   '/dashboard/quotations': typeof DashboardQuotationsRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
+  '/dashboard/cards': typeof DashboardCardsRoute
   '/dashboard/clients': typeof DashboardClientsRoute
   '/dashboard/invoices': typeof DashboardInvoicesRoute
   '/dashboard/quotations': typeof DashboardQuotationsRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/dashboard/admin': typeof DashboardAdminRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
+  '/dashboard/cards': typeof DashboardCardsRoute
   '/dashboard/clients': typeof DashboardClientsRoute
   '/dashboard/invoices': typeof DashboardInvoicesRoute
   '/dashboard/quotations': typeof DashboardQuotationsRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard/admin'
     | '/dashboard/analytics'
+    | '/dashboard/cards'
     | '/dashboard/clients'
     | '/dashboard/invoices'
     | '/dashboard/quotations'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard/admin'
     | '/dashboard/analytics'
+    | '/dashboard/cards'
     | '/dashboard/clients'
     | '/dashboard/invoices'
     | '/dashboard/quotations'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard/admin'
     | '/dashboard/analytics'
+    | '/dashboard/cards'
     | '/dashboard/clients'
     | '/dashboard/invoices'
     | '/dashboard/quotations'
@@ -327,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardClientsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/cards': {
+      id: '/dashboard/cards'
+      path: '/cards'
+      fullPath: '/dashboard/cards'
+      preLoaderRoute: typeof DashboardCardsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/analytics': {
       id: '/dashboard/analytics'
       path: '/analytics'
@@ -347,6 +366,7 @@ declare module '@tanstack/react-router' {
 interface DashboardRouteChildren {
   DashboardAdminRoute: typeof DashboardAdminRoute
   DashboardAnalyticsRoute: typeof DashboardAnalyticsRoute
+  DashboardCardsRoute: typeof DashboardCardsRoute
   DashboardClientsRoute: typeof DashboardClientsRoute
   DashboardInvoicesRoute: typeof DashboardInvoicesRoute
   DashboardQuotationsRoute: typeof DashboardQuotationsRoute
@@ -359,6 +379,7 @@ interface DashboardRouteChildren {
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAdminRoute: DashboardAdminRoute,
   DashboardAnalyticsRoute: DashboardAnalyticsRoute,
+  DashboardCardsRoute: DashboardCardsRoute,
   DashboardClientsRoute: DashboardClientsRoute,
   DashboardInvoicesRoute: DashboardInvoicesRoute,
   DashboardQuotationsRoute: DashboardQuotationsRoute,

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShieldCheck, KeyRound, History, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { canViewAdminArea } from "@/lib/access-control";
 
 export const Route = createFileRoute("/dashboard/security")({
   head: () => ({ meta: [
@@ -16,12 +18,18 @@ export const Route = createFileRoute("/dashboard/security")({
 });
 
 function SecurityPage() {
+  const { role, loading } = useCurrentUser();
   const events = [
     { t: "Successful login", who: "ada@northwind.co", ip: "102.89.44.10", when: "Just now", tone: "success" },
     { t: "New API key created", who: "system", ip: "—", when: "2 hours ago", tone: "muted" },
     { t: "Suspicious login blocked", who: "unknown", ip: "185.220.101.42", when: "Yesterday 22:11", tone: "destructive" },
     { t: "Password changed", who: "ada@northwind.co", ip: "102.89.44.10", when: "3 days ago", tone: "muted" },
   ] as const;
+
+  if (loading) return <div className="py-12 text-sm text-muted-foreground">Checking access…</div>;
+  if (!canViewAdminArea(role)) {
+    return <div className="border-y border-border py-12 text-center text-sm text-muted-foreground">This area is available to administrators only.</div>;
+  }
 
   return (
     <div className="space-y-6">

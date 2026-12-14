@@ -4,6 +4,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { canViewAdminArea } from "@/lib/access-control";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardLayout() {
+  const { role } = useCurrentUser();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const section = pathname === "/dashboard" || pathname === "/dashboard/"
     ? "Overview"
@@ -49,11 +52,13 @@ function DashboardLayout() {
               <span aria-hidden="true" className="text-border">/</span>
               <span className="font-medium capitalize">{section}</span>
             </div>
-            <div className="ml-auto flex items-center gap-2">
-              <Button asChild variant="outline" size="sm">
-                <Link to="/portal">Client view</Link>
-              </Button>
-            </div>
+            {canViewAdminArea(role) && (
+              <div className="ml-auto flex items-center gap-2">
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/portal">Client view</Link>
+                </Button>
+              </div>
+            )}
           </header>
           <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
             <div className="mx-auto w-full max-w-[1440px]">

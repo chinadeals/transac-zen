@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Building2, Coins, CreditCard, Loader2, Plus, Radio, ShieldAlert,
+  Activity, Building2, Coins, CreditCard, Loader2, Plus, Radio, RefreshCw, ShieldAlert,
   Smartphone, Trash2, Users as UsersIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { toast } from "sonner";
+import { canViewAdminArea } from "@/lib/access-control";
+import { listActivity, type ActivityRow } from "@/lib/payment-store";
 
 export const Route = createFileRoute("/dashboard/admin")({
   head: () => ({ meta: [
@@ -55,7 +57,7 @@ function AdminPage() {
   if (loading) {
     return <div className="p-8 text-sm text-muted-foreground"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> Loading…</div>;
   }
-  if (role !== "admin") {
+  if (!canViewAdminArea(role)) {
     return (
       <div className="mx-auto max-w-lg p-10 text-center">
         <ShieldAlert className="mx-auto h-10 w-10 text-muted-foreground" />
@@ -79,14 +81,16 @@ function AdminPage() {
       </header>
 
       <Tabs defaultValue="collect">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="collect">Collection Accounts</TabsTrigger>
           <TabsTrigger value="merchants">Merchants</TabsTrigger>
           <TabsTrigger value="live">Live Users</TabsTrigger>
+          <TabsTrigger value="activity">Activity Log</TabsTrigger>
         </TabsList>
         <TabsContent value="collect" className="mt-4"><CollectionAccounts /></TabsContent>
         <TabsContent value="merchants" className="mt-4"><MerchantsTable /></TabsContent>
         <TabsContent value="live" className="mt-4"><LiveUsers /></TabsContent>
+        <TabsContent value="activity" className="mt-4"><ActivityLog /></TabsContent>
       </Tabs>
     </div>
   );
@@ -308,6 +312,72 @@ function LiveUsers() {
                 <TableCell>{new Date(r.last_seen).toLocaleTimeString()}</TableCell>
               </TableRow>
             ))}
+          </TableBody>
+        </Table>
+      </div>
+    </section>
+  );
+}
+
+function ActivityLog() {
+  const [rows, setRows] = useState<ActivityRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      setRows(await listActivity(200));
+    } catch {
+      setError(true);
+      toast.error("Activity log could not be loaded");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  return (
+    <section>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2"><Activity className="h-5 w-5 text-primary" /><h2 className="font-display text-xl font-bold">Platform activity</h2></div>
+          <p className="mt-1 text-sm text-muted-foreground">Latest 200 recorded document and payment events.</p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto border-y border-border">
+        <Table>
+          <TableHeader>
+            <TableRow><TableHead>Time</TableHead><TableHead>Event</TableHead><TableHead>Merchant</TableHead><TableHead>Record</TableHead><TableHead>Details</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && rows.length === 0 && (
+              <TableRow><TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">Loading activity…</TableCell></TableRow>
+            )}
+            {error && rows.length === 0 && (
+              <TableRow><TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">Activity is unavailable. Try refreshing.</TableCell></TableRow>
+            )}
+            {!loading && !error && rows.length === 0 && (
+              <TableRow><TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">No activity has been recorded yet.</TableCell></TableRow>
+            )}
+            {rows.map((row) => {
+              const details = Object.keys(row.meta).length ? JSON.stringify(row.meta) : "—";
+              return (
+                <TableRow key={row.id}>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{new Date(row.createdAt).toLocaleString()}</TableCell>
+                  <TableCell className="whitespace-nowrap font-medium capitalize">{row.action.replace(/[._]/g, " ")}</TableCell>
+                  <TableCell className="font-mono text-xs">{row.merchantId?.slice(0, 8) ?? "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap text-sm">{row.entity ?? "—"}{row.invoiceId ? <span className="ml-1 font-mono text-xs text-muted-foreground">· {row.invoiceId.slice(0, 8)}</span> : null}</TableCell>
+                  <TableCell className="max-w-[320px] truncate font-mono text-xs text-muted-foreground" title={details}>{details}</TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>

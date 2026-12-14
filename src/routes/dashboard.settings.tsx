@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { canViewAdminArea } from "@/lib/access-control";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({ meta: [
@@ -16,6 +18,13 @@ export const Route = createFileRoute("/dashboard/settings")({
 });
 
 function SettingsPage() {
+  const { role, loading } = useCurrentUser();
+
+  if (loading) return <div className="py-12 text-sm text-muted-foreground">Checking access…</div>;
+  if (!canViewAdminArea(role)) {
+    return <div className="border-y border-border py-12 text-center text-sm text-muted-foreground">This area is available to administrators only.</div>;
+  }
+
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
