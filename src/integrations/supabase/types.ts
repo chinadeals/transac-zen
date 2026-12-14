@@ -233,6 +233,37 @@ export type Database = {
         }
         Relationships: []
       }
+      loyalty_cards: {
+        Row: {
+          card_class: string
+          card_number: string
+          created_at: string
+          id: string
+          issued_on: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_class: string
+          card_number: string
+          created_at?: string
+          id?: string
+          issued_on?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          card_class?: string
+          card_number?: string
+          created_at?: string
+          id?: string
+          issued_on?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
